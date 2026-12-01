@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build your MVP with Claude · EmpowerTours</title>
+<meta name="description" content="Fill in one form and get one prompt that builds a working first version of your app in your own Claude.">
+<link rel="canonical" href="https://www.empowertours.xyz/build">
+<meta name="theme-color" content="#080D24">
+<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/src/build.css">
+<script type="module" src="/src/build.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+<a class="back" href="/">← EmpowerTours</a>
+<header>
+  <div>
+    <h1>Build your MVP with Claude</h1>
+    <p class="lede">Answer everything once: what it does, who uses it, the data, the back end, the colors and fonts. We turn it into one prompt that your own Claude uses to build a working first version in one go.</p>
+  </div>
+  <div class="top-actions"><button type="button" class="btn" id="blank">Start blank</button><button type="button" class="btn" id="example">Load example</button></div>
+</header>
+
+<div class="grid">
+<form id="f" novalidate>
+
+<section class="sec">
+  <h2>Where you'll build it</h2>
+  <div class="mode opts" data-name="mode" data-type="radio"></div>
+</section>
+
+<section class="sec">
+  <h2>The idea</h2>
+  <div class="row">
+    <div class="fld"><label for="name">App name</label><input type="text" id="name" maxlength="60"></div>
+    <div class="fld"><label for="tagline">One line <small>(what it is)</small></label><input type="text" id="tagline" maxlength="120"></div>
+  </div>
+  <div class="fld"><label for="problem">The problem, and who has it</label><textarea id="problem" maxlength="900"></textarea></div>
+  <div class="fld"><label for="core">The one thing a user must be able to do</label><input type="text" id="core" maxlength="200"></div>
+</section>
+
+<section class="sec">
+  <h2>Who uses it</h2>
+  <p class="why">Each kind of person, and exactly what they can see and do.</p>
+  <div class="list" id="roles"></div><button type="button" class="add" data-add="roles">+ Add a role</button>
+</section>
+
+<section class="sec">
+  <h2>Screens</h2>
+  <p class="why">Every page, what's on it, and who can open it.</p>
+  <div class="list" id="screens"></div><button type="button" class="add" data-add="screens">+ Add a screen</button>
+</section>
+
+<section class="sec">
+  <h2>What it stores</h2>
+  <p class="why">Each thing the app remembers and its details. This becomes the database.</p>
+  <div class="list" id="data"></div><button type="button" class="add" data-add="data">+ Add a thing</button>
+</section>
+
+<section class="sec">
+  <h2>Rules</h2>
+  <div class="fld"><label for="rules">Business rules and edge cases <small>(one per line)</small></label><textarea id="rules" maxlength="1500"></textarea></div>
+</section>
+
+<section class="sec">
+  <h2>Accounts, money, messages</h2>
+  <div class="fld"><span class="lbl">Sign-in</span><div class="opts" data-name="login" data-type="radio"></div></div>
+  <div class="fld"><span class="lbl">Payments</span><div class="opts" data-name="pay" data-type="radio"></div><input type="text" id="payrule" maxlength="240" placeholder="Payment rule: what is charged, when, refunds"></div>
+  <div class="fld"><span class="lbl">Messages</span><div class="opts" data-name="notify" data-type="checkbox"></div><input type="text" id="notifyrule" maxlength="240" placeholder="Who gets which message, and when"></div>
+  <div class="fld"><span class="lbl">Other services <small>(each adds work)</small></span><div class="list" id="integ"></div><button type="button" class="add" data-add="integ">+ Add a service</button></div>
+</section>
+
+<section class="sec">
+  <h2>Look and feel</h2>
+  <div class="fld"><span class="lbl">Colors <small>(pick a set, then fine-tune)</small></span><div class="swatches" id="swatches"></div></div>
+  <div class="colors" id="colors"></div>
+  <div class="row">
+    <div class="fld"><label for="font">Fonts</label><select id="font"></select></div>
+    <div class="fld"><label for="theme">Light or dark</label><select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="both">Both, follows the phone</option></select></div>
+  </div>
+  <div class="fld"><span class="lbl">Style</span><div class="opts" data-name="style" data-type="radio"></div></div>
+  <div class="row">
+    <div class="fld"><span class="lbl">Corners</span><div class="opts" data-name="radius" data-type="radio"></div></div>
+    <div class="fld"><span class="lbl">Spacing</span><div class="opts" data-name="density" data-type="radio"></div></div>
+  </div>
+  <div class="preview" id="preview" aria-label="Look preview"><h3 id="pvh">Sunset Bay Cruise</h3><p>2 hours · leaves 6:30 pm · 8 seats left</p><span class="pb" id="pvb">Book and pay deposit</span></div>
+  <div class="row">
+    <div class="fld"><label for="like">Sites or apps it should feel like</label><input type="text" id="like" maxlength="240"></div>
+    <div class="fld"><label for="logo">Logo <small>(describe it, or "text only")</small></label><input type="text" id="logo" maxlength="200"></div>
+  </div>
+  <div class="row">
+    <div class="fld"><span class="lbl">Language</span><div class="opts" data-name="ui" data-type="radio"></div></div>
+    <div class="fld"><span class="lbl">Devices</span><div class="opts" data-name="device" data-type="radio"></div></div>
+  </div>
+</section>
+
+<section class="sec" id="techsec">
+  <h2>Back end and stack</h2>
+  <p class="why" id="techwhy">Not technical? Leave everything on "Claude chooses".</p>
+  <div class="row3" id="tech"></div>
+</section>
+
+<section class="sec">
+  <h2>Done means</h2>
+  <div class="fld"><label for="done">Checks you'll try on the finished app <small>(one per line, at least 3)</small></label><textarea id="done" maxlength="1200"></textarea></div>
+  <div class="fld"><label for="notnow">Not in this first version</label><input type="text" id="notnow" maxlength="400"></div>
+</section>
+</form>
+
+<aside class="out" id="out" aria-label="Your prompt">
+  <h2>Your prompt</h2>
+  <div class="meter"><div class="bar" id="bar"><i></i></div><span class="v" id="pct">0%</span></div>
+  <ul class="gaps" id="gaps"></ul>
+  <pre id="prompt"></pre>
+  <div class="acts"><a class="btn primary" id="open1"></a><a class="btn" id="open2"></a><button type="button" class="btn" id="copy">Copy prompt</button><span class="st" id="st" role="status"></span></div>
+  <p class="note" id="toolong" hidden></p>
+  <p class="note" id="howto"></p>
+  <p class="foot">Rather have us build and host it? <a id="quote" href="/#hire">Send this spec for a fixed quote</a>.</p>
+</aside>
+</div>
+</div>
+<div class="mbar"><span id="mpct">0% ready</span><a class="btn primary" href="#out">See prompt</a></div>
+
+</body>
+</html>
