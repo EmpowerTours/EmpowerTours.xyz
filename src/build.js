@@ -118,15 +118,16 @@ function render(){
   $("gaps").innerHTML=g.map(x=>`<li>${esc(x)}</li>`).join("");
   const pr=build(),q=encodeURIComponent(pr);
   $("prompt").textContent=pr;
-  /* Official deep links: they only fill the composer; the user presses send. Limits: claude-cli 5,000 chars, Claude app ~14,000. */
-  const links=chat?[["Open in the Claude app","claude://claude.ai/new?q="+q,14000]]:[["Open in Claude Code","claude-cli://open?q="+q,5000],["Open in the Claude app","claude://code/new?q="+q,14000]];
+  /* The main button always works: it copies the prompt (and in chat mode opens claude.ai to paste it).
+     The deep links are extras: they only work where Claude Code or the Claude desktop app has registered
+     the link type (claude-cli:// max 5,000 chars, claude:// ~14,000), so each click copies first and
+     shows a fallback if nothing took focus. */
+  const links=chat?[["Open in the Claude desktop app","claude://claude.ai/new?q="+q,14000]]:[["Open in Claude Code","claude-cli://open?q="+q,5000],["Open in the Claude desktop app","claude://code/new?q="+q,14000]];
   const ok=links.filter(l=>pr.length<=l[2]);
   [$("open1"),$("open2")].forEach((a,i)=>{const l=ok[i];a.hidden=!l;if(l){a.textContent=l[0];a.href=l[1]}});
-  $("copy").classList.toggle("primary",!ok.length);
-  const cut=links.filter(l=>pr.length>l[2]);
-  $("toolong").hidden=!cut.length;
-  $("toolong").textContent=cut.length?`Your prompt is ${pr.length.toLocaleString()} characters, over the ${cut.map(l=>l[2].toLocaleString()).join(" / ")} limit for "${cut.map(l=>l[0]).join('" / "')}". Use Copy prompt and paste it instead.`:"";
-  $("howto").textContent=chat?"The button opens the Claude app with your prompt typed in; press send. No app? Copy the prompt and paste it into a new chat at claude.ai.":"The button opens Claude Code with your prompt typed in; press Enter. It works once you've used Claude Code on this computer. Otherwise copy the prompt and paste it into Claude Code in an empty folder.";
+  $("go").textContent=chat?"Copy prompt and open claude.ai":"Copy prompt";
+  $("toolong").hidden=true;
+  $("howto").textContent=chat?"Paste the prompt into the new chat (Ctrl+V or ⌘V) and send. The desktop-app button only works if the Claude app is installed on this computer.":"Then open a terminal in an empty folder, run claude, paste the prompt (Ctrl+V or ⌘V) and press Enter. The Open buttons only work on a computer where Claude Code or the Claude desktop app is already set up.";
   $("quote").href=val("name")?"/start#spec="+b64url(JSON.stringify(specV1())):"/#hire";
   preview();save();
 }
@@ -163,7 +164,14 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset?.l)st[t.data
 document.addEventListener("change",render);
 $("example").onclick=()=>{load(EXAMPLE);$("st").textContent="Example loaded"};
 $("blank").onclick=()=>{FIELDS.forEach(f=>{const el=$(f);if(el.tagName==="SELECT")el.selectedIndex=0;else el.value=""});load(BLANK);$("st").textContent=""};
-$("copy").onclick=async()=>{const t=$("prompt").textContent;try{await navigator.clipboard.writeText(t);$("st").textContent=`Copied, ${t.length.toLocaleString()} characters`}catch{const r=document.createRange();r.selectNodeContents($("prompt"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("st").textContent="Selected: press Ctrl+C or ⌘C"}};
+async function copyPrompt(){const t=$("prompt").textContent;try{await navigator.clipboard.writeText(t);$("st").textContent=`Copied, ${t.length.toLocaleString()} characters`;return true}catch{const r=document.createRange();r.selectNodeContents($("prompt"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("st").textContent="Selected: press Ctrl+C or ⌘C";return false}}
+$("go").onclick=async()=>{const chat=pick("mode")[0]==="chat";await copyPrompt();if(!chat)return;const w=window.open("https://claude.ai/new","_blank");if(w)w.opener=null;else $("st").textContent+=". Open claude.ai/new and paste it."};
+let probe=null;
+["open1","open2"].forEach(id=>$(id).addEventListener("click",()=>{
+  copyPrompt();clearTimeout(probe);let left=false;
+  const gone=()=>{left=true};window.addEventListener("blur",gone,{once:true});document.addEventListener("visibilitychange",gone,{once:true});
+  probe=setTimeout(()=>{window.removeEventListener("blur",gone);if(!left){$("toolong").hidden=false;$("toolong").textContent="Nothing opened, so that app isn't set up on this computer. Your prompt is already copied: paste it into Claude Code or a new chat at claude.ai."}},1800);
+}));
 
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}
 const start=d=>load(d&&d.lists?d:(saved&&saved.lists?saved:EXAMPLE));
