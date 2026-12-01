@@ -1,4 +1,4 @@
-// /start#spec=<base64url(UTF-8 JSON)> arrives from the Claude Project Scoper.
+// /start#spec=<base64url(UTF-8 JSON)> arrives from the /build project form.
 // The spec stays in the URL fragment, so it never reaches server logs; this page only
 // shows it and sends it, together with the contact details, to the quote API.
 const API = "https://api.empowertours.xyz";
